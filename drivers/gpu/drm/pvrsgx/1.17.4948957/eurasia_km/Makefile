@@ -231,6 +231,9 @@ ifeq ($(SOC_FAMILY)$(SGX),vitasgx543)
 ccflags-y += -DSGX_FEATURE_MP
 ccflags-y += -DSGX_FEATURE_MP_CORE_COUNT=4
 ccflags-y += -DSGX_FEATURE_SYSTEM_CACHE
+# the firmware built for this driver has fast DPM initialisation and no HWPERF
+ccflags-y += -DSGX_FAST_DPM_INIT
+ccflags-y := $(filter-out -DSUPPORT_SGX_HWPERF,$(ccflags-y))
 endif
 
 ifeq ($(SOC_FAMILY),sgx_jz4780)
