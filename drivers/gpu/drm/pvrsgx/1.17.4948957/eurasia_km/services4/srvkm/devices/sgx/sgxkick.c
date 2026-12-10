@@ -118,6 +118,24 @@ PVRSRV_ERROR SGXDoKickKM(IMG_HANDLE hDevHandle, SGX_CCB_KICK *psCCBKick)
 
 	PVR_TTRACE(PVRSRV_TRACE_GROUP_KICK, PVRSRV_TRACE_CLASS_CMD_START, KICK_TOKEN_DOKICK);
 
+	/*
+	 * Track open scenes for the active power manager (see SGXTestActivePowerEvent): between a
+	 * scene's geometry kicks and its closing kick the microkernel can look idle.
+	 */
+	{
+		PVRSRV_SGXDEV_INFO *psSceneDevInfo = ((PVRSRV_DEVICE_NODE *)hDevHandle)->pvDevice;
+
+		psSceneDevInfo->ui32SceneKickUS = OSClockus();
+		if (psCCBKick->bLastInScene)
+		{
+			psSceneDevInfo->bSceneOpen = IMG_FALSE;
+		}
+		else if (psCCBKick->bFirstKickOrResume || psSceneDevInfo->bSceneOpen)
+		{
+			psSceneDevInfo->bSceneOpen = IMG_TRUE;
+		}
+	}
+
 	PVR_TTRACE_UI32(PVRSRV_TRACE_GROUP_KICK, PVRSRV_TRACE_CLASS_FRAMENUM, KICK_TOKEN_FRAMENUM, psCCBKick->ui32FrameNum);
 	PVR_TTRACE_UI32(PVRSRV_TRACE_GROUP_KICK, PVRSRV_TRACE_CLASS_NONE, KICK_TOKEN_RENDERCONTEXT, psCCBKick->sCommand.ui32Data[1]);
 	PVR_TTRACE_DEV_VIRTADDR(PVRSRV_TRACE_GROUP_KICK, PVRSRV_TRACE_CLASS_DEVVADDR, KICK_TOKEN_HWRTDATASET, psCCBKick->sHWRTDataSetDevAddr);

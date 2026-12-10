@@ -161,6 +161,9 @@ typedef struct _PVRSRV_SGXDEV_INFO_
 	IMG_UINT32				ui32CoreClockSpeed;
 	IMG_UINT32				ui32uKernelTimerClock;
 	IMG_BOOL				bSGXIdle;
+	/* A scene is open: its first geometry kick was submitted and its closing kick has not been. */
+	IMG_BOOL				bSceneOpen;
+	IMG_UINT32				ui32SceneKickUS;
 
 	PVRSRV_STUB_PBDESC		*psStubPBDescListKM;
 
