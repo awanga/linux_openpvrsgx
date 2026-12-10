@@ -192,18 +192,18 @@ IMG_VOID SGXTestActivePowerEvent (PVRSRV_DEVICE_NODE	*psDeviceNode,
 		if (((psSGXHostCtl->ui32InterruptClearFlags & PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER) == 0) &&
 			((psSGXHostCtl->ui32InterruptFlags & PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER) != 0))
 		{
-			/* Microkernel is idle and is requesting to be powered down. */
-			psSGXHostCtl->ui32InterruptClearFlags |= PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER;
-
 			/*
-			 * Refuse the power-down when it would race a scene:
+			 * Microkernel is idle and is requesting to be powered down.  Refuse when the
+			 * power-down would race a scene:
 			 *  - a scene is open (geometry kicked, closing kick not yet): the microkernel
 			 *    looks idle while the host builds the rest of the scene;
 			 *  - a kick arrived since the microkernel raised the request: the request is
 			 *    stale and the core is about to be busy.
-			 * Powering down in either case hangs the next scene on maguro (SGX540).  The
-			 * microkernel asks again after its next idle period.  The open-scene hold
-			 * expires so a client that dies mid-scene cannot pin the core on.
+			 * Powering down in either case hangs the next scene on maguro (SGX540).  A
+			 * refused request stays pending: the next kick marks it handled, and while
+			 * none comes SGXOSTimer schedules this test again, so an idle core still
+			 * powers down once the hold has passed.  The open-scene hold expires so a
+			 * client that dies mid-scene cannot pin the core on.
 			 */
 			if ((IMG_UINT32)(OSClockus() - psDevInfo->ui32SceneKickUS) <
 				(psDevInfo->bSceneOpen ? SGX_OPEN_SCENE_POWER_HOLD_US : SGX_RECENT_KICK_POWER_HOLD_US))
@@ -211,6 +211,8 @@ IMG_VOID SGXTestActivePowerEvent (PVRSRV_DEVICE_NODE	*psDeviceNode,
 				PVRSRVPowerUnlock(ui32CallerID);
 				return;
 			}
+
+			psSGXHostCtl->ui32InterruptClearFlags |= PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER;
 
 #if !defined(SUPPORT_PDUMP_MULTI_PROCESS)
 		/* Suspend pdumping. */

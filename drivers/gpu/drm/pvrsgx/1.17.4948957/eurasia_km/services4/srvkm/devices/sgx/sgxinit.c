@@ -1923,6 +1923,24 @@ IMG_VOID SGXOSTimer(IMG_VOID *pvData)
 			ui32NumResets = psDevInfo->ui32NumResets;
 		}
 	}
+
+#if defined(SUPPORT_ACTIVE_POWER_MANAGEMENT)
+	/*
+	 * A power-down request refused because it raced a kick stays pending, and an idle
+	 * core raises no interrupt to test it again: let the MISR retry it.
+	 */
+	if (!bPoweredDown)
+	{
+		SGXMKIF_HOST_CTL *psSGXHostCtl = psDevInfo->psSGXHostCtl;
+
+		if (((psSGXHostCtl->ui32InterruptClearFlags & PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER) == 0) &&
+			((psSGXHostCtl->ui32InterruptFlags & PVRSRV_USSE_EDM_INTERRUPT_ACTIVE_POWER) != 0))
+		{
+			OSScheduleMISR(psDeviceNode->psSysData);
+		}
+	}
+#endif
+
 SGX_NoUKernel_LockUp:
 
 	if (bLockup)

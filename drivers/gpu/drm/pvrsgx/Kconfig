@@ -120,8 +120,8 @@ config SGX_ACTIVE_POWER_MANAGEMENT
 	  The idle request can race a kick: a power-down just after a scene's closing kick
 	  (or between its geometry kicks and closing kick) hangs the next scene on the OMAP4
 	  SGX540 (SGXOSTimer lockup, "geometry phase did not complete").  The services layer
-	  refuses the power-down while a scene is open or a kick is recent, and the
-	  microkernel asks again later.  Say n to keep the core powered while the module is
+	  refuses the power-down while a scene is open or a kick is recent, and retries it
+	  once the core has been quiet.  Say n to keep the core powered while the module is
 	  loaded (TI's own OMAP4 build does not enable this).
 
 config SGX_GENERIC
