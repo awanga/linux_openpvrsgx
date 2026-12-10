@@ -114,7 +114,7 @@ config SGX_VITA
 config SGX_ACTIVE_POWER_MANAGEMENT
 	bool "Power the SGX down between kicks (active power management)"
 	depends on SGX
-	default y
+	default y if !SGX_VITA
 	help
 	  Lets the services layer power the core down when the microkernel reports it idle.
 	  The idle request can race a kick: a power-down just after a scene's closing kick
@@ -122,7 +122,8 @@ config SGX_ACTIVE_POWER_MANAGEMENT
 	  SGX540 (SGXOSTimer lockup, "geometry phase did not complete").  The services layer
 	  refuses the power-down while a scene is open or a kick is recent, and retries it
 	  once the core has been quiet.  Say n to keep the core powered while the module is
-	  loaded (TI's own OMAP4 build does not enable this).
+	  loaded (TI's own OMAP4 build does not enable this).  Off by default on the Vita
+	  until switching its GPU's power through the secure monitor is shown to hold.
 
 config SGX_GENERIC
 	tristate "PowerVR SGX generic driver"
