@@ -111,6 +111,17 @@ config SGX_VITA
 	  services4/system/vita.  Experimental: only the GPU's master register
 	  bank is reachable so far.
 
+config SGX_ACTIVE_POWER_MANAGEMENT
+	bool "Power the SGX down between kicks (active power management)"
+	depends on SGX
+	help
+	  Lets the services layer power the core down when it looks idle.  With it on, a
+	  frame submitted as several geometry commands closed by one render (the Mesa
+	  driver's scene mode) hangs the OMAP4 SGX540 (SGXOSTimer lockup, "geometry phase
+	  did not complete") and locks up the Vita's SGX543MP4+; TI's own OMAP4 build does
+	  not enable it.  Leave off until the idle logic is fixed; the core then stays
+	  powered while the module is loaded.
+
 config SGX_GENERIC
 	tristate "PowerVR SGX generic driver"
 	depends on SGX

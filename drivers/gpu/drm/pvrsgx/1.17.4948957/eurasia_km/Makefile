@@ -132,8 +132,11 @@ ccflags-y += \
 	-DPVR_NO_FULL_CACHE_OPS \
 	-DSGX_CLK_CORE_DIV5 \
 	-DSUPPORT_SGX_NEW_STATUS_VALS \
-	-DSYS_USING_INTERRUPTS \
-	-DSUPPORT_ACTIVE_POWER_MANAGEMENT
+	-DSYS_USING_INTERRUPTS
+
+ifneq ($(CONFIG_SGX_ACTIVE_POWER_MANAGEMENT),)
+ccflags-y += -DSUPPORT_ACTIVE_POWER_MANAGEMENT
+endif
 
 # new for ddk 1.14 tree
 ccflags-y += \
@@ -234,9 +237,6 @@ ccflags-y += -DSGX_FEATURE_SYSTEM_CACHE
 # the firmware built for this driver has fast DPM initialisation and no HWPERF
 ccflags-y += -DSGX_FAST_DPM_INIT
 ccflags-y := $(filter-out -DSUPPORT_SGX_HWPERF,$(ccflags-y))
-# the GPU stays powered while the driver is loaded: switching it off and on
-# through the secure monitor between renders locked the console up
-ccflags-y := $(filter-out -DSUPPORT_ACTIVE_POWER_MANAGEMENT,$(ccflags-y))
 endif
 
 ifeq ($(SOC_FAMILY),sgx_jz4780)
