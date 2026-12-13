@@ -273,7 +273,7 @@ PVRSRV_ERROR DmaBufImportAndAcquirePhysAddr(const IMG_INT32 i32FD,
 			{
 				IMG_CPU_PHYADDR cpaddr;
 
-				cpaddr.uiAddr = PAGE_MASK & (sg_phys(sg) + sg_pos);
+				cpaddr.uiAddr = PAGE_MASK & (sg_dma_address(sg) + sg_pos);
 				BUG_ON(pti >= npages);
 
 				spaddr[pti++] = SysCpuPAddrToSysPAddr(cpaddr);
