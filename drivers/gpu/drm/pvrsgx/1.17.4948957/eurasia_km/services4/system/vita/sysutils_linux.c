@@ -53,6 +53,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #include "sgxinfokm.h"
 #include "syslocal.h"
 
+#include <linux/moduleparam.h>
 #include <linux/platform_device.h>
 #include <linux/types.h>
 
@@ -75,6 +76,11 @@ static int VitaSmcGpuPower(unsigned int state)
 		     : "memory");
 	return (int)r0;
 }
+
+/* How often the GPU was powered on and off, for judging active power management. */
+static unsigned int vita_power_ons, vita_power_offs;
+module_param(vita_power_ons, uint, 0444);
+module_param(vita_power_offs, uint, 0444);
 
 extern struct platform_device *gpsPVRLDMDev;
 
@@ -194,6 +200,7 @@ PVRSRV_ERROR EnableSGXClocks(SYS_DATA *psSysData, IMG_BOOL bNoDev)
 		PVR_DPF((PVR_DBG_ERROR, "EnableSGXClocks: the power call failed"));
 		return PVRSRV_ERROR_UNABLE_TO_ENABLE_CLOCK;
 	}
+	vita_power_ons++;
 
 	SysEnableSGXInterrupts(psSysData);
 	atomic_set(&psSysSpecData->sSGXClocksEnabled, 1);
@@ -227,6 +234,7 @@ IMG_VOID DisableSGXClocks(SYS_DATA *psSysData)
 	PVR_DPF((PVR_DBG_MESSAGE, "DisableSGXClocks: powering the GPU off"));
 	SysDisableSGXInterrupts(psSysData);
 	VitaSmcGpuPower(0);
+	vita_power_offs++;
 	atomic_set(&psSysSpecData->sSGXClocksEnabled, 0);
 #else
 	PVR_UNREFERENCED_PARAMETER(psSysData);
