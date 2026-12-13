@@ -293,6 +293,9 @@ PVRSRV_ERROR SysInitialise(IMG_VOID)
 
 	gpsSysSpecificData =  &gsSysSpecificData;
 	OSMemSet(gpsSysSpecificData, 0, sizeof(SYS_SPECIFIC_DATA));
+#if defined(__linux__)
+	mutex_init(&gpsSysSpecificData->sPowerLock);
+#endif
 
 	gpsSysData->pvSysSpecificData = gpsSysSpecificData;
 
